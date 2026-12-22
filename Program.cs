@@ -41,6 +41,7 @@ items.Add(new PortfolioItem(
     "/images/second-site.png"
 ));
 
+// Get
 app.MapGet("/items", () =>
 {
     return items;
@@ -53,6 +54,7 @@ app.MapGet("/items/{id:int}", (int id) =>
     return Results.Ok(found);
 });
 
+// Post
 app.MapPost("/items", (CreateItemRequest request) =>
 {
     PortfolioItem newItem = new PortfolioItem(
@@ -68,6 +70,45 @@ app.MapPost("/items", (CreateItemRequest request) =>
     items.Add(newItem);
 
     return Results.Created("/items/" + newItem.Id, newItem);
+});
+
+// Delete
+app.MapDelete("/items/{id:int}", (int id) =>
+{
+    PortfolioItem? found = items.FirstOrDefault(p => p.Id == id);
+    if(found != null)
+    {
+        items.Remove(found);
+        return Results.NoContent();
+    } else
+    {
+        return Results.NotFound();
+    }
+});
+
+// Put
+app.MapPut("/items/{id:int}", (int id, CreateItemRequest request) =>
+{
+    PortfolioItem? found = items.FirstOrDefault(p => p.Id == id);
+    if(found != null)
+    {
+        PortfolioItem newItem = new PortfolioItem(
+            id,
+            request.Title,
+            request.Description,
+            request.ShortDescription,
+            request.TechnologiesUsed,
+            request.LiveUrl,
+            request.GithubUrl,
+            request.PreviewUrl
+        );
+        int position = items.IndexOf(found);
+        items[position] = newItem;
+        return Results.Ok(items[position]);
+    } else
+    {
+        return Results.NotFound();
+    }
 });
 
 app.Run();
