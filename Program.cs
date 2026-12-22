@@ -1,9 +1,12 @@
+using System.ComponentModel.DataAnnotations;
+
 var builder = WebApplication.CreateBuilder(args);
+
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-
+builder.Services.AddValidation();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -52,7 +55,6 @@ app.MapGet("/items/{id:int}", (int id) =>
 
 app.MapPost("/items", (CreateItemRequest request) =>
 {
-    if(string.IsNullOrWhiteSpace(request.Title)) return Results.BadRequest("Title is required");
     PortfolioItem newItem = new PortfolioItem(
         items.Count + 1,
         request.Title,
@@ -80,11 +82,11 @@ record PortfolioItem(
     string GithubUrl,
     string PreviewUrl);
 
-record CreateItemRequest(
-    string Title,
-    string Description,
-    string ShortDescription,
-    string[] TechnologiesUsed,
+public record CreateItemRequest(
+    [Required] string Title,
+    [Required] string Description,
+    [Required] string ShortDescription,
+    [Required] string[] TechnologiesUsed,
     string? LiveUrl,
-    string GithubUrl,
-    string PreviewUrl);
+    [Required] string GithubUrl,
+    [Required] string PreviewUrl);
