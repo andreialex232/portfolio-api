@@ -18,7 +18,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 List<PortfolioItem> items = new List<PortfolioItem>();
-
+int nextId = 3;
 items.Add(new PortfolioItem(
     1,
     "My first site",
@@ -58,7 +58,7 @@ app.MapGet("/items/{id:int}", (int id) =>
 app.MapPost("/items", (CreateItemRequest request) =>
 {
     PortfolioItem newItem = new PortfolioItem(
-        items.Count + 1,
+        nextId,
         request.Title,
         request.Description,
         request.ShortDescription,
@@ -68,6 +68,7 @@ app.MapPost("/items", (CreateItemRequest request) =>
         request.PreviewUrl
     );
     items.Add(newItem);
+    nextId++;
 
     return Results.Created("/items/" + newItem.Id, newItem);
 });
