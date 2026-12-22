@@ -46,19 +46,41 @@ app.MapGet("/items", () =>
 app.MapGet("/items/{id:int}", (int id) =>
 {
     PortfolioItem? found = items.FirstOrDefault(p => p.Id == id);
-
-    if (found == null)
-    {
-        return Results.NotFound();
-    }
-
+    if (found == null) return Results.NotFound();
     return Results.Ok(found);
+});
+
+app.MapPost("/items", (CreateItemRequest request) =>
+{
+    if(string.IsNullOrWhiteSpace(request.Title)) return Results.BadRequest("Title is required");
+    PortfolioItem newItem = new PortfolioItem(
+        items.Count + 1,
+        request.Title,
+        request.Description,
+        request.ShortDescription,
+        request.TechnologiesUsed,
+        request.LiveUrl,
+        request.GithubUrl,
+        request.PreviewUrl
+    );
+    items.Add(newItem);
+
+    return Results.Created("/items/" + newItem.Id, newItem);
 });
 
 app.Run();
 
 record PortfolioItem(
     int Id,
+    string Title,
+    string Description,
+    string ShortDescription,
+    string[] TechnologiesUsed,
+    string? LiveUrl,
+    string GithubUrl,
+    string PreviewUrl);
+
+record CreateItemRequest(
     string Title,
     string Description,
     string ShortDescription,
