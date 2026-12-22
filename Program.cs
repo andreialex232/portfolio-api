@@ -1,5 +1,5 @@
-using System.ComponentModel.DataAnnotations;
 using PortfolioApi.Services;
+using PortfolioApi.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,25 +19,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-
+app.MapItemEndpoints();
 app.Run();
 
-record PortfolioItem(
-    int Id,
-    string Title,
-    string Description,
-    string ShortDescription,
-    string[] TechnologiesUsed,
-    string? LiveUrl,
-    string GithubUrl,
-    string PreviewUrl);
 
-public record CreateItemRequest(
-    [Required] string Title,
-    [Required] string Description,
-    [Required] string ShortDescription,
-    [Required] string[] TechnologiesUsed,
-    string? LiveUrl,
-    [Required] string GithubUrl,
-    [Required] string PreviewUrl);
+
+
 

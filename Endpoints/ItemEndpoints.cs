@@ -1,3 +1,5 @@
+using PortfolioApi.Models;
+
 using PortfolioApi.Services;
 
 namespace PortfolioApi.Endpoints;

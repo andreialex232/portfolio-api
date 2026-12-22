@@ -1,3 +1,5 @@
+using PortfolioApi.Models;
+
 namespace PortfolioApi.Services;
 
 interface IItemService
