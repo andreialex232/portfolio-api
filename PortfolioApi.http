@@ -6,6 +6,12 @@ GET {{host}}/items
 ### Get one
 GET {{host}}/items/7
 
+### Fallback query
+GET {{host}}/items?tech=nothing
+
+### Test Query
+GET {{host}}/items?tech=figma
+
 ### Create
 POST {{host}}/items
 Content-Type: application/json
