@@ -8,6 +8,7 @@ interface IItemService
     PortfolioItem? GetItemById(int id);
     PortfolioItem? ReplaceItemById(int id, CreateItemRequest request);
     PortfolioItem CreateItem(CreateItemRequest request);
+    List<PortfolioItem> GetItemsByTechnology(string tech);
     bool DeleteItemById(int id);
 }
 
@@ -62,6 +63,15 @@ class ItemService : IItemService
         items.Add(newItem);
         nextId++;
         return newItem;
+    }
+
+    public List<PortfolioItem> GetItemsByTechnology(string tech)
+    {
+        List<PortfolioItem> result = items
+                                        .Where(p => p.TechnologiesUsed
+                                        .Any(x => string.Equals(x, tech.Trim(), StringComparison.OrdinalIgnoreCase)))
+                                        .ToList();
+        return result;
     }
 
     public bool DeleteItemById(int id)
