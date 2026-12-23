@@ -1,6 +1,24 @@
-@PortfolioApi_HostAddress = http://localhost:5006
+@host = http://localhost:5006
 
-GET {{PortfolioApi_HostAddress}}/weatherforecast/
-Accept: application/json
+### Get all
+GET {{host}}/items
 
-###
+### Get one
+GET {{host}}/items/7
+
+### Create
+POST {{host}}/items
+Content-Type: application/json
+
+{
+    "title": "A catchy title",
+    "description": "A longer description of the project.",
+    "shortDescription": "A short description",
+    "technologiesUsed": ["HTML", "CSS", "Figma"],
+    "liveUrl": null,
+    "githubUrl": "https://github.com/user/project-site",
+    "previewUrl": "/images/project-site.png"
+}
+
+### Delete
+DELETE {{host}}/items/1
