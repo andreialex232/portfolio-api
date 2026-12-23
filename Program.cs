@@ -1,5 +1,5 @@
-using PortfolioApi.Services;
 using PortfolioApi.Endpoints;
+using PortfolioApi.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,18 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddValidation();
-builder.Services.AddSingleton<IItemService, ItemService>();
-var origins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>()
-    ?? throw new InvalidOperationException("Cors:Origins is missing from configuration");
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("Frontend", policy =>
-    {
-        policy.WithOrigins(origins)
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-    });
-});
+builder.Services.AddItemServices();
+builder.Services.AddFrontendCors(builder.Configuration);
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -29,7 +19,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseCors("Frontend");
+app.UseCors(CorsPolicies.Frontend);
 app.MapItemEndpoints();
 app.Run();
 
