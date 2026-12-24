@@ -4,12 +4,12 @@ namespace PortfolioApi.Services;
 
 interface IItemService
 {
-    List<PortfolioItem> GetAllItems();
-    PortfolioItem? GetItemById(int id);
-    PortfolioItem? ReplaceItemById(int id, CreateItemRequest request);
-    PortfolioItem CreateItem(CreateItemRequest request);
-    List<PortfolioItem> GetItemsByTechnology(string tech);
-    bool DeleteItemById(int id);
+    Task<List<PortfolioItem>> GetAllItemsAsync(CancellationToken ct);
+    Task<PortfolioItem?> GetItemByIdAsync(int id, CancellationToken ct);
+    Task<PortfolioItem?> ReplaceItemByIdAsync(int id, CreateItemRequest request, CancellationToken ct);
+    Task<PortfolioItem> CreateItemAsync(CreateItemRequest request, CancellationToken ct);
+    Task<List<PortfolioItem>> GetItemsByTechnologyAsync(string tech, CancellationToken ct);
+    Task<bool> DeleteItemByIdAsync(int id, CancellationToken ct);
 }
 
 class ItemService : IItemService
@@ -17,20 +17,24 @@ class ItemService : IItemService
     List<PortfolioItem> items = new List<PortfolioItem>();
     int nextId = 1;
 
-    public List<PortfolioItem> GetAllItems()
+    // items
+    public Task<List<PortfolioItem>> GetAllItemsAsync(CancellationToken ct)
     {
-        return items;
+        return Task.FromResult(items);
     }
 
-    public PortfolioItem? GetItemById(int id)
+    // item
+    public Task<PortfolioItem?> GetItemByIdAsync(int id, CancellationToken ct)
     {
-        return items.FirstOrDefault(p => p.Id == id);
+        PortfolioItem? item = items.FirstOrDefault(p => p.Id == id);
+        return Task.FromResult(item);
     }
 
-    public PortfolioItem? ReplaceItemById(int id, CreateItemRequest request)
+    // null or newItem
+    public Task<PortfolioItem?> ReplaceItemByIdAsync(int id, CreateItemRequest request, CancellationToken ct)
     {
         PortfolioItem? found = items.FirstOrDefault(p => p.Id == id);
-        if (found == null) return null;
+        if(found == null) return Task.FromResult<PortfolioItem?>(null);
 
         PortfolioItem newItem = new PortfolioItem(
             id,
@@ -45,10 +49,12 @@ class ItemService : IItemService
 
         int position = items.IndexOf(found);
         items[position] = newItem;
-        return newItem;
+        
+        return Task.FromResult<PortfolioItem?>(newItem);
     }
 
-    public PortfolioItem CreateItem(CreateItemRequest request)
+    // newItem
+    public Task<PortfolioItem> CreateItemAsync(CreateItemRequest request, CancellationToken ct)
     {
         PortfolioItem newItem = new PortfolioItem(
             nextId,
@@ -62,25 +68,27 @@ class ItemService : IItemService
         );
         items.Add(newItem);
         nextId++;
-        return newItem;
+        return Task.FromResult(newItem);
     }
 
-    public List<PortfolioItem> GetItemsByTechnology(string tech)
+    // result or []
+    public Task<List<PortfolioItem>> GetItemsByTechnologyAsync(string tech, CancellationToken ct)
     {
         List<PortfolioItem> result = items
                                         .Where(p => p.TechnologiesUsed
                                         .Any(x => string.Equals(x, tech.Trim(), StringComparison.OrdinalIgnoreCase)))
                                         .ToList();
-        return result;
+        return Task.FromResult(result);
     }
 
-    public bool DeleteItemById(int id)
+    // true or false
+    public Task<bool> DeleteItemByIdAsync(int id, CancellationToken ct)
     {
         PortfolioItem? found = items.FirstOrDefault(p => p.Id == id);
-        if(found == null) return false;
+        if(found == null) return Task.FromResult(false);
         
         items.Remove(found);
-        return true;
+        return Task.FromResult(true);
     }
 }
 
