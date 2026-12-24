@@ -4,9 +4,9 @@
 GET {{host}}/items
 
 ### Get one
-GET {{host}}/items/7
+GET {{host}}/items/1
 
-### Fallback query
+### Nothing query
 GET {{host}}/items?tech=nothing
 
 ### Test Query
