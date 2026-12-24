@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using PortfolioApi.Endpoints;
 using PortfolioApi.Extensions;
 
@@ -19,6 +20,13 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.Use(async (context, next) =>
+{
+    var sw = Stopwatch.StartNew();
+    await next();
+    sw.Stop();
+    app.Logger.LogInformation("{Method} {Path} took {Ms} ms", context.Request.Method, context.Request.Path, sw.ElapsedMilliseconds);
+});
 app.UseCors(CorsPolicies.Frontend);
 app.MapItemEndpoints();
 app.Run();
