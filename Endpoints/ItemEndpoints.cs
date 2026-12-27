@@ -30,7 +30,8 @@ static class ItemEndpoints
         {
             PortfolioItem newItem = await service.CreateItemAsync(request, ct);
             return Results.Created("/items/" + newItem.Id, newItem);
-        });
+        })
+        .Produces<PortfolioItem>(201);
 
         // Put
         app.MapPut("/items/{id:int}", async (int id, IItemService service, CreateItemRequest request, CancellationToken ct) =>
